@@ -1,12 +1,13 @@
 ---
 type: Guide
-title: "varlink-mcp: Varlink sockets and MCP stdio tools"
+title: "Varlanky: Varlink sockets and MCP stdio tools"
 description: "Build, try and integrate a local Rust bridge in either direction, with typed discovery, error mapping and operating limits."
 resource: /README.md
 status: implemented
 generated: { by: "model:openai/gpt-6.3-astra#high", at: 2026-12-26 }
 sources:
   - { resource: "opencode://ses_d4b48cf97ffeEyDUtTDFMR8PAM", title: "Founding commission, implementation, systemd 262 round trip, specimen and fixture checks" }
+  - { resource: "opencode://ses_d4b3a26f8ffeCovX5bFVPdW2G3", title: "Varlanky rebrand and varlankymcp executable" }
   - { resource: /src/forward.rs, title: "Discovery, MCP lifecycle and unary calls" }
   - { resource: /src/catalog.rs, title: "IDL and JSON Schema projection" }
   - { resource: /interfaces/io.github.rektide.MCP.varlink, title: "Reverse service contract" }
@@ -20,15 +21,15 @@ verification:
   limits: "Local Linux checks of a tools subset. No full MCP or Varlink conformance claim."
 ---
 
-# varlink-mcp
+# Varlanky
 
 **Give an MCP client named tools from a Varlink socket, or let a Varlink
-client drive a local MCP server.** This `varlinkctl` checkout builds one Rust
-executable, `varlink-mcp`. Systemd's `varlinkctl` is a separate, useful client.
+client drive a local MCP server.** Varlanky builds one Rust executable,
+`varlankymcp`. Systemd's `varlinkctl` is a separate, useful client.
 
 ```sh
 cargo build --locked
-./target/debug/varlink-mcp --help
+./target/debug/varlankymcp --help
 ```
 
 Use filesystem Unix socket paths. MCP uses newline-delimited JSON-RPC on
@@ -38,13 +39,14 @@ to stderr. The binary needs neither Python nor systemd.
 
 ## Varlink service → MCP tools
 
-Point your MCP client's stdio server command at the built executable. For
+Point your MCP client's stdio server command at `varlankymcp` on its `PATH`,
+or use the absolute path to the built executable. For
 example, on a host with systemd's hostname service, expose two read-only
 methods by setting the command and argument vector as follows:
 
 ```json
 {
-  "command": "/home/rektide/src/varlinkctl/target/debug/varlink-mcp",
+  "command": "varlankymcp",
   "args": [
     "mcp", "/run/systemd/io.systemd.Hostname",
     "--method", "io.systemd.service.Ping",
@@ -56,7 +58,7 @@ methods by setting the command and argument vector as follows:
 To see the actual MCP traffic from a shell:
 
 ```sh
-./target/debug/varlink-mcp mcp /run/systemd/io.systemd.Hostname \
+./target/debug/varlankymcp mcp /run/systemd/io.systemd.Hostname \
   --method io.systemd.service.Ping --method io.systemd.service.GetLogLevel <<'EOF'
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","clientInfo":{"name":"demo","version":"1"},"capabilities":{}}}
 {"jsonrpc":"2.0","method":"notifications/initialized"}
@@ -100,14 +102,14 @@ demo, use the [Python 3 standard-library example](examples/tools.py) from the
 checkout. Choose an unused socket in a private directory:
 
 ```sh
-socket="${XDG_RUNTIME_DIR:?}/varlink-mcp.sock"
-./target/debug/varlink-mcp varlink "$socket" -- python3 examples/tools.py
+socket="${XDG_RUNTIME_DIR:?}/varlankymcp.sock"
+./target/debug/varlankymcp varlink "$socket" -- python3 examples/tools.py
 ```
 
 From another terminal:
 
 ```sh
-socket="${XDG_RUNTIME_DIR:?}/varlink-mcp.sock"
+socket="${XDG_RUNTIME_DIR:?}/varlankymcp.sock"
 varlinkctl info "$socket"
 varlinkctl introspect "$socket" io.github.rektide.MCP
 varlinkctl -j call "$socket" io.github.rektide.MCP.ListTools '{}'

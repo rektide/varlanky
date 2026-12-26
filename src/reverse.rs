@@ -94,7 +94,7 @@ async fn dispatch(queue: &mpsc::Sender<Request>, call: &Value) -> Value {
     match method {
         "GetInfo" => json!({"parameters":{
             "vendor":"rektide", "product":env!("CARGO_PKG_NAME"), "version":env!("CARGO_PKG_VERSION"),
-            "url":"https://github.com/rektide", "interfaces":[SERVICE,MCP]
+            "url":env!("CARGO_PKG_REPOSITORY"), "interfaces":[SERVICE,MCP]
         }}),
         "GetInterfaceDescription" => {
             let description = match params["interface"].as_str() {

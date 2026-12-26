@@ -8,7 +8,7 @@ use tokio::{
     time::{sleep, timeout},
 };
 
-const BIN: &str = env!("CARGO_BIN_EXE_varlink-mcp");
+const BIN: &str = env!("CARGO_BIN_EXE_varlankymcp");
 const LIMIT: Duration = Duration::from_secs(5);
 const IDL: &str = r#"
 interface dev.example.Store

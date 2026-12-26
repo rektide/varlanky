@@ -1,8 +1,9 @@
 [package]
-name = "varlink-mcp"
+name = "varlankymcp"
 version = "0.1.0"
 edition = "2024"
-description = "Bridge Varlink Unix sockets and MCP stdio tools in either direction"
+description = "Varlanky bridges Varlink Unix sockets and MCP stdio tools in either direction"
+repository = "https://github.com/rektide/varlanky"
 publish = false
 
 [dependencies]
