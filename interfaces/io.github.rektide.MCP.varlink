@@ -1,0 +1,17 @@
+# A single MCP stdio session. Each call returns one complete MCP result.
+interface io.github.rektide.MCP
+
+# Get one tools/list page. Pass result.nextCursor back as cursor for the next page.
+method ListTools(cursor: ?string) -> (result: object)
+
+# Invoke tools/call. Inspect result.isError for tool execution failures.
+method CallTool(name: string, arguments: ?object) -> (result: object)
+
+# The child returned a JSON-RPC error, including any error.data.
+error RpcError(error: object)
+
+# The bridge could not complete the exchange. Execution may have occurred.
+error BridgeError(message: string)
+
+# This service cannot upgrade the connection.
+error UnsupportedMode(mode: string)
